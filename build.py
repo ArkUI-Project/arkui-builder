@@ -819,7 +819,9 @@ def snapshot(source, destination, log):
     }
     for filename, script in queries.items():
         with (destination / filename).open("wb") as stream:
-            checked([repo, "forall", "-j1", "-e", "-c", script], cwd=source, stdout=stream, stderr=log)
+            # repo forall emits in project order even with parallel workers. Keep
+            # snapshots byte-comparable and avoid competing with the whole build.
+            checked([repo, "forall", "-j4", "-e", "-c", script], cwd=source, stdout=stream, stderr=log)
 
 
 def prepare_dependencies(source, selected):
@@ -834,11 +836,11 @@ def prepare_dependencies(source, selected):
         return
     project_list = source / ".repo/project.list"
     managed = set(project_list.read_text().splitlines()) if project_list.exists() else set()
+    required = {p for target in selected for p in missing_paths(source, target)}
     missing = []
     for path, dep in sorted(entries.items()):
         if path in managed:
             print(f"保留现有 manifest 管理的依赖: {path}")
-            required = [p for target in selected for p in missing_paths(source, target)]
             if any(p.startswith(path + "/") for p in required):
                 missing.append(path)
             continue
@@ -881,6 +883,28 @@ def read_properties(path):
             name, value = line.split("=", 1)
             values[name.strip()] = value.strip()
     return values
+
+
+def compress_image(image, destination):
+    raw = hashlib.sha256()
+    with image.open("rb") as source, lzma.open(destination, "wb", preset=6) as compressed:
+        initial = os.fstat(source.fileno())
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            raw.update(chunk)
+            compressed.write(chunk)
+    current = image.stat()
+    if not os.path.samestat(initial, current) or (
+        initial.st_size, initial.st_mtime_ns
+    ) != (current.st_size, current.st_mtime_ns):
+        raise BuildError("压缩期间 system.img 已变化")
+
+    verified = hashlib.sha256()
+    with lzma.open(destination, "rb") as compressed:
+        for chunk in iter(lambda: compressed.read(1024 * 1024), b""):
+            verified.update(chunk)
+    if verified.digest() != raw.digest():
+        raise BuildError("压缩镜像校验失败")
+    return raw.hexdigest(), initial.st_size
 
 
 def package(source, stage, target, variables, env, args):
@@ -937,17 +961,9 @@ def package(source, stage, target, variables, env, args):
         if not image.is_file() or not image.stat().st_size:
             raise BuildError("缺少 system.img")
         name = f"{version}.img"
-        raw_hash = sha256(image)
-        with image.open("rb") as source_stream, lzma.open(stage / f"{name}.xz", "wb", preset=6) as compressed:
-            shutil.copyfileobj(source_stream, compressed, length=1024 * 1024)
-        digest = hashlib.sha256()
-        with lzma.open(stage / f"{name}.xz", "rb") as compressed:
-            for chunk in iter(lambda: compressed.read(1024 * 1024), b""):
-                digest.update(chunk)
-        if digest.hexdigest() != raw_hash:
-            raise BuildError("压缩镜像校验失败")
+        raw_hash, raw_bytes = compress_image(image, stage / f"{name}.xz")
         (stage / "IMAGE.sha256").write_text(f"{raw_hash}  {name}\n", encoding="utf-8")
-        artifacts.append({"file": f"{name}.xz", "raw_sha256": raw_hash, "raw_bytes": image.stat().st_size})
+        artifacts.append({"file": f"{name}.xz", "raw_sha256": raw_hash, "raw_bytes": raw_bytes})
     else:
         copied = set()
         for pattern in target.get("artifacts", []):
