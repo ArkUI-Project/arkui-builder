@@ -128,8 +128,21 @@ def load_targets(path):
             raise BuildError("device 目标需要 artifacts 数组，例如 [\"*.zip\"]")
         for pattern in artifacts:
             relative_path(pattern, "artifacts")
-        if not isinstance(target.get("required_paths", []), list) or not isinstance(target.get("dependencies", []), list):
-            raise BuildError("required_paths 和 dependencies 必须是数组")
+        phh = target.get("phh_treble", False)
+        if not isinstance(phh, bool) or (phh and target["kind"] != "gsi"):
+            raise BuildError("phh_treble 只能在 GSI 目标中启用")
+        profile = data.get("phh_treble") if phh else {}
+        if phh:
+            if not isinstance(profile, dict) or not profile.get("dependencies"):
+                raise BuildError("缺少 PHH Treble 依赖配置")
+            if not re.fullmatch(r"[0-9a-f]{64}", profile.get("treble_app_sha256", "")):
+                raise BuildError("缺少 TrebleApp SHA-256")
+            target["treble_app_sha256"] = profile["treble_app_sha256"]
+        for field in ("required_paths", "dependencies"):
+            if not isinstance(target.get(field, []), list) or not isinstance(profile.get(field, []), list):
+                raise BuildError(f"{field} 必须是数组")
+            if field in profile:
+                target[field] = profile[field] + target.get(field, [])
         for required in target.get("required_paths", []):
             relative_path(required, "required_paths")
         for dependency in target.get("dependencies", []):
@@ -140,6 +153,8 @@ def load_targets(path):
                 raise BuildError("dependency.repository 需要 GitHub owner/repository")
             if not re.fullmatch(r"[A-Za-z0-9_.+/-]+", dependency["revision"]):
                 raise BuildError("dependency.revision 无效")
+            if phh and not re.fullmatch(r"[0-9a-f]{40}", dependency["revision"]):
+                raise BuildError("PHH GSI 依赖必须锁定到完整 Git 提交 ID")
         ids.add(target["id"])
         outputs.add(str(output))
     if not targets:
@@ -824,6 +839,30 @@ def snapshot(source, destination, log):
             checked([repo, "forall", "-j4", "-e", "-c", script], cwd=source, stdout=stream, stderr=log)
 
 
+def verify_pinned_dependencies(source, selected):
+    verified = set()
+    app_digest = None
+    for target in selected:
+        if not target.get("phh_treble"):
+            continue
+        for dep in target["dependencies"]:
+            path, revision = dep["path"], dep["revision"]
+            if (path, revision) in verified:
+                continue
+            checkout = source_path(source, path)
+            actual = checked(["git", "rev-parse", "HEAD"], cwd=checkout,
+                             text=True, stdout=subprocess.PIPE).stdout.strip()
+            if actual != revision:
+                raise BuildError(f"{path} 当前版本 {actual}，目标锁定 {revision}，请核对本地 manifest")
+            verified.add((path, revision))
+        # The upstream prebuilt will be signed with the platform certificate.
+        # Check the actual file as well as HEAD, including for local builds.
+        if app_digest is None:
+            app_digest = sha256(source_path(source, "vendor/hardware_overlay/TrebleApp/app.apk"))
+        if app_digest != target["treble_app_sha256"]:
+            raise BuildError("TrebleApp APK 的 SHA-256 与锁定版本不符")
+
+
 def prepare_dependencies(source, selected):
     entries = {}
     for target in selected:
@@ -859,10 +898,16 @@ def prepare_dependencies(source, selected):
             raise BuildError(f"拒绝覆盖已有 local manifest: {manifest}")
         manifest.write_text(content, encoding="utf-8")
         missing.append(path)
+    if missing:
+        checked([repo_command(source), "sync", "--no-manifest-update", "--current-branch",
+                 "--no-tags", "--no-prune", "-j4", *missing], cwd=source)
+    remaining = sorted({p for target in selected for p in missing_paths(source, target)})
+    if remaining:
+        raise BuildError(f"依赖准备后仍缺少文件: {', '.join(remaining)}")
+    verify_pinned_dependencies(source, selected)
     if not missing:
         print("依赖仓库均已存在；未执行同步。")
         return
-    checked([repo_command(source), "sync", "--current-branch", "--no-tags", "-j4", *missing], cwd=source)
     print("依赖已准备；本次未启动编译。")
 
 
@@ -905,6 +950,38 @@ def compress_image(image, destination):
     if verified.digest() != raw.digest():
         raise BuildError("压缩镜像校验失败")
     return raw.hexdigest(), initial.st_size
+
+
+def gsi_packages(output, target, props):
+    # This is the actual input to build_image. Stale APKs in an incremental
+    # staging directory may not be part of this system image.
+    listing = output / "obj/PACKAGING/system_intermediates/file_list.txt"
+    files = set(listing.read_text(encoding="utf-8").splitlines())
+    if not files:
+        raise BuildError("GSI 系统文件清单为空")
+    if target.get("phh_treble"):
+        if props.get("ro.arkui.gsi.phh") != "true":
+            raise BuildError("GSI 未启用 PHH Treble")
+        required = {
+            "priv-app/TrebleApp/TrebleApp.apk",
+            "app/QcRilAm/QcRilAm.apk",
+            "priv-app/MtkInCallService/MtkInCallService.apk",
+            "etc/permissions/interfaces.xml",
+            "etc/permissions/privapp-permissions-me.phh.treble.app.xml",
+            "etc/sysconfig/sysconfig-me.phh.treble.app.xml",
+            "etc/init/arkui-phh.rc",
+            "product/overlay/treble-overlay-NavBar.apk",
+            "framework/android.hidl.manager-V1.0-java.jar",
+            "framework/vendor.huawei.hardware.biometrics.fingerprint-V2.1-java.jar",
+            "framework/vendor.huawei.hardware.tp-V1.0-java.jar",
+            "framework/vendor.qti.hardware.radio.am-V1.0-java.jar",
+            "framework/vendor.qti.qcril.am-V1.0-java.jar",
+            "framework/vendor.xiaomi.hardware.displayfeature-V1.0-java.jar",
+        }
+        missing = sorted(required - files)
+        if missing:
+            raise BuildError(f"GSI 缺少 PHH Treble 组件: {', '.join(missing)}")
+    return {Path(name).stem for name in files if name.endswith(".apk")}
 
 
 def package(source, stage, target, variables, env, args):
@@ -950,7 +1027,7 @@ def package(source, stage, target, variables, env, args):
             raise BuildError("预期 ext4 GSI 配置")
         if props.get("ro.arkui.gsi") != "true" or props.get("ro.arkui.gsi.variant") != target["flavor"]:
             raise BuildError("镜像的 GSI 类型不符合选择")
-        installed = {p.stem for p in (output / "system").rglob("*.apk")}
+        installed = gsi_packages(output, target, props)
         has_gms = bool(installed & {"GmsCore", "PrebuiltGmsCore"})
         if target["flavor"] == "gms":
             if not has_gms or "Phonesky" not in installed:
@@ -1207,6 +1284,7 @@ def main():
     artifacts_root.mkdir(parents=True, exist_ok=True)
     print("\n本次依次编译: " + " → ".join(target["name"] for target in selected))
     with output_lock(source / "out/.arkui-builder.lock"):
+        verify_pinned_dependencies(source, selected)
         for target in selected:
             build_one(source, artifacts_root, target, args, catalog)
     return 0

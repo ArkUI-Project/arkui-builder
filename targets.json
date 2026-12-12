@@ -1,9 +1,45 @@
 {
   "schema": 1,
+  "phh_treble": {
+    "treble_app_sha256": "c3a7eca7b753f4520bbed835a2d71de7e56cd043ba7a0a36c5e1c643593c66c3",
+    "dependencies": [
+      {
+        "path": "device/phh/treble",
+        "repository": "TrebleDroid/device_phh_treble",
+        "revision": "ad694645eb591f00b3acced10b546397812435ec"
+      },
+      {
+        "path": "vendor/hardware_overlay",
+        "repository": "TrebleDroid/vendor_hardware_overlay",
+        "revision": "bb0bbb9e1314e5312f718ca1d3ea320137d14370"
+      },
+      {
+        "path": "vendor/interfaces",
+        "repository": "TrebleDroid/vendor_interfaces",
+        "revision": "a2271d260e226e8de5cb1e8c15a229dc90c007dd"
+      },
+      {
+        "path": "packages/apps/QcRilAm",
+        "repository": "AndyCGYan/android_packages_apps_QcRilAm",
+        "revision": "dc599b67cc1e7e9a62ca15eef605e3b2546d0d42"
+      }
+    ],
+    "required_paths": [
+      "device/phh/treble/interfaces.xml",
+      "device/phh/treble/privapp-permissions-me.phh.treble.app.xml",
+      "device/phh/treble/sysconfig-me.phh.treble.app.xml",
+      "device/phh/treble/app/InCallService/Android.bp",
+      "vendor/hardware_overlay/overlay.mk",
+      "vendor/hardware_overlay/TrebleApp/app.apk",
+      "vendor/interfaces/Android.bp",
+      "packages/apps/QcRilAm/Android.bp"
+    ]
+  },
   "targets": [
     {
       "id": "gsi-arm64-vanilla",
-      "name": "ARM64 GSI (Vanilla)",
+      "name": "ARM64 GSI (Vanilla + PHH Treble)",
+      "phh_treble": true,
       "product": "lineage_gsi_arkui_arm64",
       "kind": "gsi",
       "architecture": "arm64",
@@ -15,7 +51,8 @@
     },
     {
       "id": "gsi-arm64-gms",
-      "name": "ARM64 GSI (GMS)",
+      "name": "ARM64 GSI (GMS + PHH Treble)",
+      "phh_treble": true,
       "product": "lineage_gsi_arkui_gms_arm64",
       "kind": "gsi",
       "architecture": "arm64",
