@@ -171,6 +171,67 @@
           "revision": "675c5be457192818b8c07fd4fc50e67a8c4332c7"
         }
       ]
+    },
+    {
+      "id": "mondrian-vanilla",
+      "name": "Redmi K60 / POCO F5 Pro (Vanilla)",
+      "product": "lineage_mondrian",
+      "kind": "device",
+      "architecture": "arm64",
+      "flavor": "vanilla",
+      "out_dir": "out/arkui-mondrian",
+      "goals": ["bacon"],
+      "artifacts": ["{release_name}.zip", "boot.img", "recovery.img"],
+      "required_paths": [
+        "device/xiaomi/mondrian/lineage_mondrian.mk",
+        "device/xiaomi/sm8450-common/BoardConfigCommon.mk",
+        "hardware/xiaomi/Android.bp",
+        "kernel/xiaomi/sm8450/Makefile",
+        "vendor/xiaomi/mondrian/mondrian-vendor.mk",
+        "vendor/xiaomi/sm8450-common/BoardConfigVendor.mk"
+      ],
+      "dependencies": [
+        {
+          "path": "device/xiaomi/mondrian",
+          "repository": "LineageOS/android_device_xiaomi_mondrian",
+          "revision": "0bb28ea96d3adb7ff72064cc1428ad1520799ada"
+        },
+        {
+          "path": "device/xiaomi/sm8450-common",
+          "repository": "LineageOS/android_device_xiaomi_sm8450-common",
+          "revision": "c215955d0213156c5ad8c0efa15a9bbe73824a6a"
+        },
+        {
+          "path": "hardware/xiaomi",
+          "repository": "LineageOS/android_hardware_xiaomi",
+          "revision": "942fd15e260a1fe75121038fe45c2f5bd0646be4"
+        },
+        {
+          "path": "kernel/xiaomi/sm8450",
+          "repository": "LineageOS/android_kernel_xiaomi_sm8450",
+          "revision": "490755fcc6ccddb2fe73e66d3d76af0eda226372"
+        },
+        {
+          "path": "kernel/xiaomi/sm8450-devicetrees",
+          "repository": "LineageOS/android_kernel_xiaomi_sm8450-devicetrees",
+          "revision": "096f783227ec4c3c4d195fb7e8a3d2a1ddee0854"
+        },
+        {
+          "path": "kernel/xiaomi/sm8450-modules",
+          "repository": "LineageOS/android_kernel_xiaomi_sm8450-modules",
+          "revision": "3b30ba7df6608c97c0ba2d55d679a6b5987c4c66"
+        },
+        {
+          "path": "vendor/xiaomi/mondrian",
+          "repository": "TheMuppets/proprietary_vendor_xiaomi_mondrian",
+          "revision": "3535868a024688fb69067e1e2c701935210f8d68"
+        },
+        {
+          "path": "vendor/xiaomi/sm8450-common",
+          "repository": "TheMuppets/proprietary_vendor_xiaomi_sm8450-common",
+          "revision": "9f5f2f5b631508e5120f1925afc766ca645fedaf"
+        }
+      ]
     }
   ]
 }
