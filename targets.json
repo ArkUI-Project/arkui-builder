@@ -193,12 +193,12 @@
       "dependencies": [
         {
           "path": "device/xiaomi/mondrian",
-          "repository": "LineageOS/android_device_xiaomi_mondrian",
-          "revision": "0bb28ea96d3adb7ff72064cc1428ad1520799ada"
+          "repository": "ArkUI-Project/android_device_xiaomi_mondrian",
+          "revision": "86e8214a5426aa53893879838f20f3bc10e75fcb"
         },
         {
           "path": "device/xiaomi/sm8450-common",
-          "repository": "LineageOS/android_device_xiaomi_sm8450-common",
+          "repository": "ArkUI-Project/android_device_xiaomi_sm8450-common",
           "revision": "c215955d0213156c5ad8c0efa15a9bbe73824a6a"
         },
         {

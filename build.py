@@ -1003,6 +1003,9 @@ def package(source, stage, target, variables, env, args):
         shutil.copy2(path, properties / f"{label}.build.prop")
     props = read_properties(properties / "system.build.prop")
     props.update(read_properties(properties / "product.build.prop"))
+    build_tags = set(props.get("ro.build.tags", "").split(","))
+    if args.release_type == "OFFICIAL" and build_tags != {"release-keys"}:
+        raise BuildError("OFFICIAL 制品必须使用组织发布密钥，当前镜像的签名标签不符合要求")
     if props.get("org.arkui.releasetype") != env["LINEAGE_BUILDTYPE"]:
         raise BuildError("实际发行类型不符合选择")
     if (props.get("org.arkui.channel") or None) != args.channel:
@@ -1117,6 +1120,40 @@ def release_manifest(target, variables, props, artifacts, source_state, release_
     }
 
 
+def k60_inputs(source):
+    """Fingerprint out-of-manifest files that can change the K60 OTA."""
+    notes = source / "packages/apps/Markleaf"
+    ocr = source / "vendor/arkui/album_ai_models/ocr"
+    voice = source / "frameworks/base/packages/ArkVoice"
+    for relative in ("models/stt/encoder-epoch-99-avg-1.int8.onnx", "models/tts/model.onnx"):
+        path = voice / relative
+        if not path.is_file() or path.stat().st_size < 1024 * 1024:
+            raise BuildError(f"K60 的 ArkVoice 模型缺失或仍是 Git LFS 指针: {path}")
+    groups = {}
+    for name, directory, marker, required in (
+        ("markleaf", notes, "Markleaf.apk", (
+            "Markleaf.apk", "Android.bp", "NOTICE", "permissions/org.markleaf.notes.xml",
+            "models/heavy/SHA256SUMS", "models/heavy/sense-voice-int8.onnx",
+            "models/heavy/tokens.txt", "models/heavy/silero_vad.onnx",
+        )),
+        ("album_ocr", ocr, "album-ai-ocr.mk", (
+            "album-ai-ocr.mk", "Android.bp", "LICENSE", "NOTICE",
+            "ch_PP-OCRv4_det_infer.onnx", "ch_PP-OCRv4_rec_infer.onnx", "ppocr_keys_v1.txt",
+        )),
+    ):
+        groups[name] = None
+        if not (directory / marker).is_file():
+            continue
+        files = [directory / relative for relative in required]
+        missing = [str(path.relative_to(source)) for path in files if not path.is_file()]
+        if missing:
+            raise BuildError(f"K60 本地预置 {name} 缺少: {', '.join(missing)}")
+        if name == "markleaf":
+            files.extend(path for path in (notes / "licenses").rglob("*") if path.is_file())
+        groups[name] = {str(path.relative_to(source)): sha256(path) for path in sorted(files)}
+    return groups
+
+
 def build_one(source, artifacts_root, target, args, catalog):
     started = utc_now()
     builder_hash = sha256(Path(__file__).resolve())
@@ -1146,6 +1183,9 @@ def build_one(source, artifacts_root, target, args, catalog):
     try:
         with output_lock(lock), (stage / "build.log").open("w", encoding="utf-8") as log:
             snapshot(source, stage / "source-before", log)
+            local_inputs = k60_inputs(source) if target["product"] == "lineage_mondrian" else None
+            if local_inputs is not None:
+                write_json(stage / "k60-local-inputs.json", local_inputs)
             dirty = bool((stage / "source-before/source-status.txt").stat().st_size)
             if args.release_type == "OFFICIAL" and dirty:
                 raise BuildError("OFFICIAL 构建要求源码工作树干净，详见 source-before/source-status.txt")
@@ -1158,6 +1198,8 @@ def build_one(source, artifacts_root, target, args, catalog):
                     raise BuildError(f"构建期间源码变化: {file.name}")
             if sha256(Path(__file__).resolve()) != builder_hash or sha256(catalog) != catalog_hash:
                 raise BuildError("构建期间编译工具或目标配置发生变化")
+            if local_inputs is not None and k60_inputs(source) != local_inputs:
+                raise BuildError("构建期间 K60 本地预置输入发生变化")
             variables = read_variables(stage / "build-vars.txt")
             version, files, props = package(source, stage, target, variables, env, args)
             shutil.copy2(source / "vendor/lineage/LICENSE", stage / "LICENSE.vendor-lineage")
