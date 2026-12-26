@@ -188,13 +188,15 @@
         "hardware/xiaomi/Android.bp",
         "kernel/xiaomi/sm8450/Makefile",
         "vendor/xiaomi/mondrian/mondrian-vendor.mk",
-        "vendor/xiaomi/sm8450-common/BoardConfigVendor.mk"
+        "vendor/xiaomi/sm8450-common/BoardConfigVendor.mk",
+        "packages/apps/Markleaf/Android.bp",
+        "packages/apps/Albums/models/ocr/album-ai-ocr.mk"
       ],
       "dependencies": [
         {
           "path": "device/xiaomi/mondrian",
           "repository": "ArkUI-Project/android_device_xiaomi_mondrian",
-          "revision": "86e8214a5426aa53893879838f20f3bc10e75fcb"
+          "revision": "97b7d2de5ade5aefd2f1e252246b2208c72faf53"
         },
         {
           "path": "device/xiaomi/sm8450-common",

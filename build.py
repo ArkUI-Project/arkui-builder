@@ -1123,7 +1123,7 @@ def release_manifest(target, variables, props, artifacts, source_state, release_
 def k60_inputs(source):
     """Fingerprint out-of-manifest files that can change the K60 OTA."""
     notes = source / "packages/apps/Markleaf"
-    ocr = source / "vendor/arkui/album_ai_models/ocr"
+    ocr = source / "packages/apps/Albums/models/ocr"
     voice = source / "frameworks/base/packages/ArkVoice"
     for relative in ("models/stt/encoder-epoch-99-avg-1.int8.onnx", "models/tts/model.onnx"):
         path = voice / relative
@@ -1154,6 +1154,51 @@ def k60_inputs(source):
     return groups
 
 
+ARKVOICE_MODELS_REPO = "git@github.com:ArkUI-Project/arkvoice-models.git"
+ARKVOICE_MODELS = {
+    "models/stt/encoder-epoch-99-avg-1.int8.onnx":
+        "8fa764187a261844f859d7143ebaa563af5d10adfece4c18a8f414c88cba2a9b",
+    "models/tts/model.onnx":
+        "99db0bc8fd0c5033d249fe922db16768b71b4a6b26cfd93d206fbf66c76efb5f",
+}
+
+
+def ensure_arkvoice_models(source, log):
+    """安装已拆分到独立仓库的 ArkVoice 大模型，并把工作树文件排除在源码状态之外。"""
+    voice = source / "frameworks/base/packages/ArkVoice"
+    top = source / "frameworks/base"
+    exclude_text = checked(["git", "-C", str(top), "rev-parse", "--git-path", "info/exclude"],
+                           text=True, stdout=subprocess.PIPE).stdout.strip()
+    exclude = Path(exclude_text)
+    if not exclude.is_absolute():
+        exclude = top / exclude
+    entries = ["packages/ArkVoice/" + rel for rel in ARKVOICE_MODELS]
+    lines = exclude.read_text(encoding="utf-8").splitlines() if exclude.exists() else []
+    missing_excludes = [entry for entry in entries if entry not in lines]
+    if missing_excludes:
+        exclude.parent.mkdir(parents=True, exist_ok=True)
+        exclude.write_text("\n".join(lines + missing_excludes) + "\n", encoding="utf-8")
+    needed = [rel for rel, digest in ARKVOICE_MODELS.items()
+              if not (voice / rel).is_file() or sha256(voice / rel) != digest]
+    if not needed:
+        return
+    cache = source / ".repo/arkvoice-models"
+    if (cache / ".git").exists():
+        checked(["git", "-C", str(cache), "fetch", "--depth", "1", "origin", "main"],
+                stdout=log, stderr=log)
+        checked(["git", "-C", str(cache), "checkout", "-f", "FETCH_HEAD"],
+                stdout=log, stderr=log)
+    else:
+        checked(["git", "clone", "--depth", "1", ARKVOICE_MODELS_REPO, str(cache)],
+                stdout=log, stderr=log)
+    for rel in needed:
+        destination = voice / rel
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(cache / rel, destination)
+        if sha256(destination) != ARKVOICE_MODELS[rel]:
+            raise BuildError(f"ArkVoice 模型校验失败: {rel}")
+
+
 def build_one(source, artifacts_root, target, args, catalog):
     started = utc_now()
     builder_hash = sha256(Path(__file__).resolve())
@@ -1182,6 +1227,8 @@ def build_one(source, artifacts_root, target, args, catalog):
     lock = source_path(source, output) / ".arkui-gsi.lock"
     try:
         with output_lock(lock), (stage / "build.log").open("w", encoding="utf-8") as log:
+            if target["product"] == "lineage_mondrian":
+                ensure_arkvoice_models(source, log)
             snapshot(source, stage / "source-before", log)
             local_inputs = k60_inputs(source) if target["product"] == "lineage_mondrian" else None
             if local_inputs is not None:
