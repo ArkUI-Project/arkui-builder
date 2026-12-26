@@ -1227,8 +1227,7 @@ def build_one(source, artifacts_root, target, args, catalog):
     lock = source_path(source, output) / ".arkui-gsi.lock"
     try:
         with output_lock(lock), (stage / "build.log").open("w", encoding="utf-8") as log:
-            if target["product"] == "lineage_mondrian":
-                ensure_arkvoice_models(source, log)
+            ensure_arkvoice_models(source, log)
             snapshot(source, stage / "source-before", log)
             local_inputs = k60_inputs(source) if target["product"] == "lineage_mondrian" else None
             if local_inputs is not None:
