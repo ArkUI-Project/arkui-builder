@@ -323,6 +323,85 @@
           "revision": "0c9140245d91660b96dfd80667e7b018d73c2850"
         }
       ]
+    },
+    {
+      "id": "fuxi-gms",
+      "name": "Xiaomi 13 (GApps)",
+      "product": "lineage_fuxi_gms",
+      "kind": "device",
+      "architecture": "arm64",
+      "flavor": "gms",
+      "out_dir": "out/arkui-fuxi-gms",
+      "goals": [
+        "bacon"
+      ],
+      "artifacts": [
+        "{release_name}.zip",
+        "boot.img",
+        "recovery.img"
+      ],
+      "required_paths": [
+        "device/xiaomi/fuxi/lineage_fuxi.mk",
+        "device/xiaomi/fuxi/device.mk",
+        "device/xiaomi/sm8550-common/BoardConfigCommon.mk",
+        "device/xiaomi/sm8550-common/common.mk",
+        "hardware/xiaomi/Android.bp",
+        "kernel/xiaomi/sm8550/Makefile",
+        "vendor/xiaomi/fuxi/fuxi-vendor.mk",
+        "vendor/xiaomi/sm8550-common/BoardConfigVendor.mk",
+        "packages/apps/Markleaf/Android.bp",
+        "packages/apps/Albums/models/ocr/album-ai-ocr.mk",
+        "vendor/lineage/build/target/product/lineage_fuxi_gms.mk",
+        "vendor/gapps/arm64/arm64-vendor.mk",
+        "vendor/gapps/LICENSE"
+      ],
+      "dependencies": [
+        {
+          "path": "device/xiaomi/fuxi",
+          "repository": "LineageOS/android_device_xiaomi_fuxi",
+          "revision": "6f5d556c4c9231c610c85665fc6a92b2da8da2fb"
+        },
+        {
+          "path": "device/xiaomi/sm8550-common",
+          "repository": "LineageOS/android_device_xiaomi_sm8550-common",
+          "revision": "dfb9e56a0d9c38742ec569471d25657f91a4a38b"
+        },
+        {
+          "path": "hardware/xiaomi",
+          "repository": "LineageOS/android_hardware_xiaomi",
+          "revision": "942fd15e260a1fe75121038fe45c2f5bd0646be4"
+        },
+        {
+          "path": "kernel/xiaomi/sm8550",
+          "repository": "LineageOS/android_kernel_xiaomi_sm8550",
+          "revision": "093e3da978e7b954d041a261d40975957c7fe6f1"
+        },
+        {
+          "path": "kernel/xiaomi/sm8550-devicetrees",
+          "repository": "LineageOS/android_kernel_xiaomi_sm8550-devicetrees",
+          "revision": "acfb24b4006bc2e0f2333181ce98c08c6e322a49"
+        },
+        {
+          "path": "kernel/xiaomi/sm8550-modules",
+          "repository": "LineageOS/android_kernel_xiaomi_sm8550-modules",
+          "revision": "9e8972287159837a256d0afcddc3f636f67ce8dd"
+        },
+        {
+          "path": "vendor/xiaomi/fuxi",
+          "repository": "TheMuppets/proprietary_vendor_xiaomi_fuxi",
+          "revision": "24085d5ae330e335996b67867f5498f7b83aa51a"
+        },
+        {
+          "path": "vendor/xiaomi/sm8550-common",
+          "repository": "TheMuppets/proprietary_vendor_xiaomi_sm8550-common",
+          "revision": "0c9140245d91660b96dfd80667e7b018d73c2850"
+        },
+        {
+          "path": "vendor/gapps",
+          "repository": "MindTheGapps/vendor_gapps",
+          "revision": "39bd3a09640efb81234cdbd8ab98ab71541d5d46"
+        }
+      ]
     }
   ]
 }
