@@ -78,8 +78,14 @@
       "architecture": "arm64",
       "flavor": "vanilla",
       "out_dir": "out/arkui-raphael",
-      "goals": ["bacon"],
-      "artifacts": ["{release_name}.zip", "boot.img", "recovery.img"],
+      "goals": [
+        "bacon"
+      ],
+      "artifacts": [
+        "{release_name}.zip",
+        "boot.img",
+        "recovery.img"
+      ],
       "required_paths": [
         "device/xiaomi/raphael/lineage_raphael.mk",
         "device/xiaomi/sm8150-common/BoardConfigCommon.mk",
@@ -129,8 +135,14 @@
       "architecture": "arm64",
       "flavor": "vanilla",
       "out_dir": "out/arkui-sagit",
-      "goals": ["bacon"],
-      "artifacts": ["{release_name}.zip", "boot.img", "recovery.img"],
+      "goals": [
+        "bacon"
+      ],
+      "artifacts": [
+        "{release_name}.zip",
+        "boot.img",
+        "recovery.img"
+      ],
       "required_paths": [
         "device/xiaomi/sagit/lineage_sagit.mk",
         "device/xiaomi/msm8998-common/BoardConfigCommon.mk",
@@ -180,8 +192,14 @@
       "architecture": "arm64",
       "flavor": "vanilla",
       "out_dir": "out/arkui-mondrian",
-      "goals": ["bacon"],
-      "artifacts": ["{release_name}.zip", "boot.img", "recovery.img"],
+      "goals": [
+        "bacon"
+      ],
+      "artifacts": [
+        "{release_name}.zip",
+        "boot.img",
+        "recovery.img"
+      ],
       "required_paths": [
         "device/xiaomi/mondrian/lineage_mondrian.mk",
         "device/xiaomi/sm8450-common/BoardConfigCommon.mk",
@@ -232,6 +250,77 @@
           "path": "vendor/xiaomi/sm8450-common",
           "repository": "TheMuppets/proprietary_vendor_xiaomi_sm8450-common",
           "revision": "9f5f2f5b631508e5120f1925afc766ca645fedaf"
+        }
+      ]
+    },
+    {
+      "id": "fuxi-vanilla",
+      "name": "Xiaomi 13 (Vanilla)",
+      "product": "lineage_fuxi",
+      "kind": "device",
+      "architecture": "arm64",
+      "flavor": "vanilla",
+      "out_dir": "out/arkui-fuxi",
+      "goals": [
+        "bacon"
+      ],
+      "artifacts": [
+        "{release_name}.zip",
+        "boot.img",
+        "recovery.img"
+      ],
+      "required_paths": [
+        "device/xiaomi/fuxi/lineage_fuxi.mk",
+        "device/xiaomi/fuxi/device.mk",
+        "device/xiaomi/sm8550-common/BoardConfigCommon.mk",
+        "device/xiaomi/sm8550-common/common.mk",
+        "hardware/xiaomi/Android.bp",
+        "kernel/xiaomi/sm8550/Makefile",
+        "vendor/xiaomi/fuxi/fuxi-vendor.mk",
+        "vendor/xiaomi/sm8550-common/BoardConfigVendor.mk",
+        "packages/apps/Markleaf/Android.bp",
+        "packages/apps/Albums/models/ocr/album-ai-ocr.mk"
+      ],
+      "dependencies": [
+        {
+          "path": "device/xiaomi/fuxi",
+          "repository": "LineageOS/android_device_xiaomi_fuxi",
+          "revision": "6f5d556c4c9231c610c85665fc6a92b2da8da2fb"
+        },
+        {
+          "path": "device/xiaomi/sm8550-common",
+          "repository": "LineageOS/android_device_xiaomi_sm8550-common",
+          "revision": "dfb9e56a0d9c38742ec569471d25657f91a4a38b"
+        },
+        {
+          "path": "hardware/xiaomi",
+          "repository": "LineageOS/android_hardware_xiaomi",
+          "revision": "942fd15e260a1fe75121038fe45c2f5bd0646be4"
+        },
+        {
+          "path": "kernel/xiaomi/sm8550",
+          "repository": "LineageOS/android_kernel_xiaomi_sm8550",
+          "revision": "093e3da978e7b954d041a261d40975957c7fe6f1"
+        },
+        {
+          "path": "kernel/xiaomi/sm8550-devicetrees",
+          "repository": "LineageOS/android_kernel_xiaomi_sm8550-devicetrees",
+          "revision": "acfb24b4006bc2e0f2333181ce98c08c6e322a49"
+        },
+        {
+          "path": "kernel/xiaomi/sm8550-modules",
+          "repository": "LineageOS/android_kernel_xiaomi_sm8550-modules",
+          "revision": "9e8972287159837a256d0afcddc3f636f67ce8dd"
+        },
+        {
+          "path": "vendor/xiaomi/fuxi",
+          "repository": "TheMuppets/proprietary_vendor_xiaomi_fuxi",
+          "revision": "24085d5ae330e335996b67867f5498f7b83aa51a"
+        },
+        {
+          "path": "vendor/xiaomi/sm8550-common",
+          "repository": "TheMuppets/proprietary_vendor_xiaomi_sm8550-common",
+          "revision": "0c9140245d91660b96dfd80667e7b018d73c2850"
         }
       ]
     }
