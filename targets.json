@@ -284,12 +284,12 @@
       "dependencies": [
         {
           "path": "device/xiaomi/fuxi",
-          "repository": "LineageOS/android_device_xiaomi_fuxi",
+          "repository": "ArkUI-Project/android_device_xiaomi_fuxi",
           "revision": "6f5d556c4c9231c610c85665fc6a92b2da8da2fb"
         },
         {
           "path": "device/xiaomi/sm8550-common",
-          "repository": "LineageOS/android_device_xiaomi_sm8550-common",
+          "repository": "ArkUI-Project/android_device_xiaomi_sm8550-common",
           "revision": "dfb9e56a0d9c38742ec569471d25657f91a4a38b"
         },
         {
@@ -358,12 +358,12 @@
       "dependencies": [
         {
           "path": "device/xiaomi/fuxi",
-          "repository": "LineageOS/android_device_xiaomi_fuxi",
+          "repository": "ArkUI-Project/android_device_xiaomi_fuxi",
           "revision": "6f5d556c4c9231c610c85665fc6a92b2da8da2fb"
         },
         {
           "path": "device/xiaomi/sm8550-common",
-          "repository": "LineageOS/android_device_xiaomi_sm8550-common",
+          "repository": "ArkUI-Project/android_device_xiaomi_sm8550-common",
           "revision": "dfb9e56a0d9c38742ec569471d25657f91a4a38b"
         },
         {
