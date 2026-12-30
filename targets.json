@@ -285,7 +285,7 @@
         {
           "path": "device/xiaomi/fuxi",
           "repository": "ArkUI-Project/android_device_xiaomi_fuxi",
-          "revision": "6f5d556c4c9231c610c85665fc6a92b2da8da2fb"
+          "revision": "295fdd10606b62a5deccb5eac1f08cce6b8b0269"
         },
         {
           "path": "device/xiaomi/sm8550-common",
@@ -359,7 +359,7 @@
         {
           "path": "device/xiaomi/fuxi",
           "repository": "ArkUI-Project/android_device_xiaomi_fuxi",
-          "revision": "6f5d556c4c9231c610c85665fc6a92b2da8da2fb"
+          "revision": "295fdd10606b62a5deccb5eac1f08cce6b8b0269"
         },
         {
           "path": "device/xiaomi/sm8550-common",
